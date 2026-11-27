@@ -1,0 +1,13 @@
+{
+  "name": "Doodle Friends",
+  "short_name": "Doodle",
+  "description": "Draw. Guess. Take your time.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#131315",
+  "theme_color": "#131315",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

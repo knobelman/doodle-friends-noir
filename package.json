@@ -1,0 +1,13 @@
+{
+  "name": "doodle-friends",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Slow-paced multiplayer drawing and guessing game",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "web-push": "^4.0.0"
+  }
+}

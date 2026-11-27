@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#131315">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Doodle Friends">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>Doodle Friends</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="scene" class="scene" aria-hidden="true"></div>
+
+  <section id="join-screen" class="screen active">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 140 150" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#f1e6c8" stop-opacity="0.55"/>
+            <stop offset="1" stop-color="#f1e6c8" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="70" cy="72" r="66" fill="url(#halo)"/>
+        <path d="M34 142c2-22 16-34 36-34s34 12 36 34z" fill="#8d8c89" stroke="#151516" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M56 110h28v10H56z" fill="#a9a8a5" stroke="#151516" stroke-width="3"/>
+        <ellipse cx="70" cy="62" rx="42" ry="46" fill="#b9b8b4" stroke="#151516" stroke-width="4"/>
+        <path d="M30 56c4-26 26-40 48-36" fill="none" stroke="#151516" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+        <path d="M44 28c8-8 20-12 32-10" fill="none" stroke="#f1efe9" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+        <ellipse cx="52" cy="62" rx="11" ry="13" fill="#f1efe9" stroke="#151516" stroke-width="3.5"/>
+        <ellipse cx="88" cy="62" rx="11" ry="13" fill="#f1efe9" stroke="#151516" stroke-width="3.5"/>
+        <path d="M43 66c4 5 14 5 18 0M79 66c4 5 14 5 18 0" fill="none" stroke="#151516" stroke-width="3" stroke-linecap="round"/>
+        <ellipse cx="70" cy="90" rx="5" ry="7" fill="#151516"/>
+        <path d="M24 108l-10 8M116 108l10 8" stroke="#151516" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+      </svg>
+    </div>
+    <h1>Doodle <span>Friends</span></h1>
+    <p class="tagline">Draw. Guess. Take your time.</p>
+    <div class="card">
+      <p id="invite-note" class="invite-note hidden"></p>
+      <input id="name" placeholder="Your name" maxlength="16" autocomplete="off">
+      <div class="idol-label">Pick your idol</div>
+      <div id="idols" role="radiogroup" aria-label="Pick your idol"></div>
+      <button id="create-btn">Create room</button>
+      <div class="divider">or join a friend</div>
+      <div class="row">
+        <input id="code" placeholder="CODE" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <button id="join-btn" class="secondary">Join</button>
+      </div>
+      <p id="join-error" class="error"></p>
+    </div>
+  </section>
+
+  <section id="game-screen" class="screen">
+    <header>
+      <select id="room-select" aria-label="Your rooms"></select>
+      <span class="pill" id="round-info"></span>
+      <button id="open-share-btn" class="small" aria-haspopup="dialog">Share</button>
+      <button id="leave-btn" class="small hidden" title="Leave this room" aria-label="Leave this room">&#10005;</button>
+    </header>
+    <ul id="players"></ul>
+    <div id="notify-card" class="card notify-card hidden">
+      <span id="notify-text">Get a ping when a friend finishes drawing.</span>
+      <button id="notify-btn" class="small">Turn on</button>
+    </div>
+    <div id="rounds-card" class="card hidden">
+      <div class="idol-label" id="rounds-label">Rounds</div>
+      <div id="rounds" role="radiogroup" aria-labelledby="rounds-label"></div>
+    </div>
+    <div id="status" class="card"></div>
+    <div id="word-choice" class="card hidden">
+      <div class="idol-label">Pick a word to draw</div>
+      <div id="word-options"></div>
+      <button id="shuffle-btn" class="secondary">Shuffle for new words</button>
+    </div>
+    <div id="stage"><canvas id="board"></canvas></div>
+    <div id="tools" class="card hidden">
+      <div id="palette"></div>
+      <button id="clear-btn" class="secondary">Clear</button>
+      <div id="sizes" role="group" aria-label="Pencil thickness"></div>
+    </div>
+    <div id="host-controls">
+      <button id="done-btn" class="good hidden">Done drawing</button>
+      <button id="start-btn" class="good hidden">Start game</button>
+      <button id="end-turn-btn" class="danger hidden">End turn</button>
+      <button id="next-turn-btn" class="hidden">Next turn</button>
+      <button id="end-game-btn" class="secondary hidden">End game</button>
+    </div>
+    <div id="log" class="card"></div>
+    <form id="guess-form" class="card hidden">
+      <input id="guess-input" placeholder="Type your guess" maxlength="40" autocomplete="off">
+      <button>Send</button>
+    </form>
+  </section>
+
+  <div id="share-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="share-title">
+    <div class="modal-box">
+      <button id="share-close" class="modal-close secondary" aria-label="Close">&times;</button>
+      <h2 id="share-title">Invite friends</h2>
+      <p class="modal-sub">Room code <strong id="share-code"></strong></p>
+      <div class="link-row">
+        <input id="share-link" readonly>
+        <button id="copy-btn" class="secondary">Copy</button>
+      </div>
+      <div class="modal-actions">
+        <button id="whatsapp-btn" class="whatsapp">Send on WhatsApp</button>
+        <button id="share-btn" class="secondary">More options</button>
+      </div>
+      <p id="share-hint" class="hint hidden">This link only works on your own computer. To play with friends, put the game online or open the game from your Wi-Fi address instead of localhost.</p>
+    </div>
+  </div>
+
+  <div id="leave-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="leave-title">
+    <div class="modal-box">
+      <button id="leave-close" class="modal-close secondary" aria-label="Close">&times;</button>
+      <h2 id="leave-title">Leave room?</h2>
+      <p class="modal-sub">Room <strong id="leave-code"></strong> keeps playing without you. Rejoin any time with the code.</p>
+      <div class="modal-actions row">
+        <button id="leave-cancel" class="secondary">Stay</button>
+        <button id="leave-confirm" class="danger">Leave</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="avatar-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="avatar-title">
+    <div class="modal-box">
+      <button id="avatar-close" class="modal-close secondary" aria-label="Close">&times;</button>
+      <h2 id="avatar-title">Draw your avatar</h2>
+      <p class="modal-sub">It sits next to your name all game.</p>
+      <canvas id="avatar-canvas"></canvas>
+      <div id="avatar-tools" class="card">
+        <div id="avatar-palette"></div>
+        <div id="avatar-sizes"></div>
+        <button id="avatar-clear-btn" class="secondary">Clear</button>
+      </div>
+      <div class="modal-actions row">
+        <button id="avatar-cancel" class="secondary">Cancel</button>
+        <button id="avatar-save" class="good">Use avatar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script src="idols.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
